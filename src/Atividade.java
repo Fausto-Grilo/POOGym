@@ -1,3 +1,6 @@
+import java.io.Serializable;
+import java.util.List;
+
 /**
  * Representa uma atividade, com o respetivo instrutor, data,
  * duração e preço.
@@ -5,7 +8,7 @@
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-abstract class Atividade {
+abstract class Atividade implements Serializable {
 
     // Variáveis
 
@@ -88,5 +91,6 @@ abstract class Atividade {
 
     abstract void showData();
     abstract String toWrite();
+    abstract boolean isFull(List<Marcacao> marcacoes);
 
 }

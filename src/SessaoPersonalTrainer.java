@@ -1,3 +1,5 @@
+import java.util.List;
+
 /**
  * Representa uma sessão de treino personalizada.
  * Herda os atributos da classe {@link Atividade}.
@@ -65,5 +67,13 @@ public class SessaoPersonalTrainer extends Atividade {
         }
     }
 
+    public boolean isFull(List<Marcacao> marcacoes){
+        for (Marcacao marcacao : marcacoes) {
+            if (marcacao.getAtividade() == this) {
+                return true;
+            }
+        }
 
+        return false;
+    }
 }

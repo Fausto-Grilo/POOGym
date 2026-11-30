@@ -1,10 +1,13 @@
+import java.io.Serializable;
+import java.util.ArrayList;
+
 /**
  * Representa um sócio, com os respetivos dados pessoais e desconto.
  *
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-abstract class Socio {
+abstract class Socio implements Serializable {
 
     // Variáveis
 
@@ -73,4 +76,5 @@ abstract class Socio {
 
     abstract void showData();
     abstract String toWrite();
+    abstract void showValores(ArrayList<Marcacao> marcacoes);
 }

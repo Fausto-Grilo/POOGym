@@ -1,6 +1,4 @@
-import javax.naming.ldap.PagedResultsControl;
 import java.io.*;
-import java.lang.classfile.constantpool.IntegerEntry;
 import java.util.ArrayList;
 
 public class ReadWrite {
@@ -23,9 +21,10 @@ public class ReadWrite {
     }
 
     static Tempo createDate(String fullDate){
-        String params[] = fullDate.strip().split("\\|");
-        String date[] = params[0].split("-");
-        String time[] = params[1].split(":");
+        String[] parts = fullDate.strip().split("\\s+");
+        if (parts.length != 2) return null;
+        String[] date = parts[0].split("-");
+        String[] time = parts[1].split(":");
 
         if(date.length != 3 || time.length != 2) return null;
 
@@ -33,7 +32,7 @@ public class ReadWrite {
     }
 
     static NivelEnum getNivelEnumByName(String name){
-        NivelEnum values[] = NivelEnum.values();
+        NivelEnum[] values = NivelEnum.values();
         for(NivelEnum v: values){
             if(v.toString().equals(name)){
                 return v;
@@ -44,7 +43,7 @@ public class ReadWrite {
     }
 
     static ModalidadeEnum getModalidadeEnumByName(String name){
-        ModalidadeEnum values[] = ModalidadeEnum.values();
+        ModalidadeEnum[] values = ModalidadeEnum.values();
         for(ModalidadeEnum v: values){
             if(v.toString().equals(name)){
                 return v;
@@ -57,8 +56,8 @@ public class ReadWrite {
 
     // Escrita
 
-    public boolean escrever(ArrayList<Socio> socios, ArrayList<Instrutor> instrutores, ArrayList<Atividade> atividades){
-        return(escreverSocios(socios) && escreverInstrutores(instrutores) && escreverAtividades(atividades));
+    public boolean escrever(ArrayList<Socio> socios, ArrayList<Instrutor> instrutores, ArrayList<Atividade> atividades, ArrayList<Marcacao> marcacoes){
+        return(escreverSocios(socios) && escreverInstrutores(instrutores) && escreverAtividades(atividades) && escreverMarcacoes(marcacoes));
     }
 
     static boolean escreverSocios(ArrayList<Socio> socios){
@@ -118,43 +117,58 @@ public class ReadWrite {
         return false;
     }
 
-    // Leitura
+    static boolean escreverMarcacoes(ArrayList<Marcacao> marcacaos){
+        File f = new File("marcacoes.obj");
+        try {
+            FileOutputStream fos = new FileOutputStream(f);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
+            oos.writeObject(marcacaos);
+            oos.close();
+            return true;
+        } catch (FileNotFoundException ex) {
+            System.err.println("Erro a criar ficheiro: " + ex.getMessage());
+        } catch (IOException ex) {
+            System.err.println("Erro a escrever para o ficheiro: " + ex.getMessage());
+        }
 
-    public boolean ler(ArrayList<Socio> socios, ArrayList<Instrutor> instrutores, ArrayList<Atividade> atividades, int idCount, int sICount, int sECount, int aGCount, int sPTCount){
-        return(lerSocios(socios, idCount, sICount, sECount) && lerInstrutores(instrutores) && lerAtividades(atividades, instrutores, aGCount, sPTCount));
+        return false;
     }
 
-    static boolean lerSocios(ArrayList<Socio> socios, int idCount, int sICount, int sECount){
+    // Leitura
+
+    public boolean ler(ArrayList<Socio> socios, ArrayList<Instrutor> instrutores, ArrayList<Atividade> atividades, ArrayList<Marcacao> marcacoes, int[] idCount, int[] sICount, int[] sECount, int[] aGCount, int[] sPTCount){
+        return(lerSocios(socios, idCount, sICount, sECount) && lerInstrutores(instrutores) && lerAtividades(atividades, instrutores, aGCount, sPTCount) && lerMarcacoes(marcacoes));
+    }
+
+    static boolean lerSocios(ArrayList<Socio> socios, int[] idCount, int[] sICount, int[] sECount){
         File f = new File("socios.txt");
+        if (!f.exists()) {
+            return true; // Ficheiro não existe
+        }
         try{
             FileReader fr = new FileReader(f);
             BufferedReader br = new BufferedReader(fr);
 
             String line;
             while((line = br.readLine()) != null){
-                String params[] = line.strip().split("\\|");
+                String[] params = line.strip().split("\\s*\\|\\s*");
                 if(params.length != 5) return false;
                 else{
                     // Verifica o Identificador
                     if(params[0].equals("SI")){
                         socios.add(new SocioIndividual(params[1], Integer.parseInt(params[2]), params[3], Integer.parseInt(params[4])));
-                        sICount++;
-                        idCount++;
+                        sICount[0]++;
+                        idCount[0]++;
                     } else if (params[0].equals("SE")) {
                         socios.add(new SocioEmpresa(params[1], Integer.parseInt(params[2]), params[3], params[4]));
-                        sECount++;
-                        idCount++;
+                        sECount[0]++;
+                        idCount[0]++;
                     }
                 }
-
-                System.out.println("Lido");
             }
 
             br.close();
             return true;
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -163,13 +177,16 @@ public class ReadWrite {
 
     static boolean lerInstrutores(ArrayList<Instrutor> instrutors){
         File f = new File("instrutores.txt");
+        if (!f.exists()) {
+            return true;
+        }
         try{
             FileReader fr = new FileReader(f);
             BufferedReader br = new BufferedReader(fr);
 
             String line;
             while((line = br.readLine()) != null){
-                String params[] = line.strip().split("\\|");
+                String[] params = line.strip().split("\\s*\\|\\s*");
                 // Verifica o Identificador
                 if(params[0].equals("I")){
                     if(params.length != 4) return false;
@@ -179,46 +196,66 @@ public class ReadWrite {
 
             br.close();
             return true;
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
     }
 
-    static boolean lerAtividades(ArrayList<Atividade> atividades, ArrayList<Instrutor> instrutors, int aGCount, int sPTCount){
+    static boolean lerAtividades(ArrayList<Atividade> atividades, ArrayList<Instrutor> instrutors, int aGCount[], int sPTCount[]){
         File f = new File("atividades.txt");
+        if (!f.exists()) {
+            return true;
+        }
         try{
             FileReader fr = new FileReader(f);
             BufferedReader br = new BufferedReader(fr);
 
             String line;
             while((line = br.readLine()) != null){
-                String params[] = line.strip().split("\\|");
+                String[] params = line.strip().split("\\s*\\|\\s*");
                 // Verifica o Identificador
                 if(params[0].equals("AG")){
                     if(params.length != 7) return false;
                     atividades.add(new AulaGrupo(params[1], getInstrutorByName(instrutors, params[2]), createDate(params[3]), Integer.parseInt(params[4]), getModalidadeEnumByName(params[5]), Integer.parseInt(params[6])));
-                    aGCount++;
+                    aGCount[0]++;
                 } else if (params[0].equals("SPT")) {
                     if(params.length != 6) return false;
                     atividades.add(new SessaoPersonalTrainer(params[1], getInstrutorByName(instrutors, params[2]), createDate(params[3]), Integer.parseInt(params[4]), getNivelEnumByName(params[5])));
-                    sPTCount++;
+                    sPTCount[0]++;
                 }
             }
 
             br.close();
             return true;
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
     }
 
-
+    static boolean lerMarcacoes(ArrayList<Marcacao> marcacaos){
+        File f = new File("marcacoes.obj");
+        if (!f.exists()) {
+            return true;
+        }
+        try {
+            FileInputStream fis = new FileInputStream(f);
+            ObjectInputStream ois = new ObjectInputStream(fis);
+            ArrayList<Marcacao> loaded = (ArrayList<Marcacao>) ois.readObject();
+            marcacaos.clear();
+            marcacaos.addAll(loaded);
+            ois.close();
+            return true;
+        } catch (FileNotFoundException ex) {
+            System.err.println("Erro a abrir ficheiro: " + ex.getMessage());
+        } catch (IOException ex) {
+            System.err.println("Erro a ler ficheiro: " + ex.getMessage());
+        } catch (ClassNotFoundException ex) {
+            System.err.println("Erro a converter objeto: " + ex.getMessage());
+        }
+        return false;
+    }
 
 
 }

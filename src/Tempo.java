@@ -1,10 +1,12 @@
+import java.io.Serializable;
+
 /**
  * Representa uma data e hora, com ano, mês, dia, hora e minutos.
  *
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-public class Tempo {
+public class Tempo implements Serializable {
 
     /** Ano da data. */
     private int ano;

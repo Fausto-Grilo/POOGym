@@ -2,6 +2,7 @@ import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 
@@ -35,14 +36,26 @@ public class Ginasio {
      * Construtor da Classe
      */
 
-    public Ginasio() {
+    public Ginasio(Scanner scan) {
+        this.scan = scan;
         socios = new ArrayList<>();
         instrutores = new ArrayList<>();
         atividades = new ArrayList<>();
         marcacoes = new ArrayList<>();
-        scan = new Scanner(System.in);
 
-        System.out.println(readWrite.ler(socios,instrutores,atividades, idCount, sICount, sECount, aGCount, sPTCount));
+        int[] idCount = {0};
+        int[] sICount = {0};
+        int[] sECount = {0};
+        int[] aGCount = {0};
+        int[] sPTCount = {0};
+
+        readWrite.ler(socios, instrutores, atividades, marcacoes, idCount, sICount, sECount, aGCount, sPTCount);
+
+        this.idCount = idCount[0];
+        this.sICount = sICount[0];
+        this.sECount = sECount[0];
+        this.aGCount = aGCount[0];
+        this.sPTCount = sPTCount[0];
     }
 
     // Lógica
@@ -274,7 +287,7 @@ public class Ginasio {
             int escolha = lerInteiro("Escolha uma atividade:", 0);
 
             if (escolha < atividades.size()) {
-                if (!isFull(atividades.get(escolha))) {
+                if (!atividades.get(escolha).isFull(marcacoes)) {
                     return atividades.get(escolha);
                 } else {
                     System.err.println("Atividade cheia, escolha outra");
@@ -359,36 +372,6 @@ public class Ginasio {
         return true;
     }
 
-    /**
-     * Verifica se a aula já está cheia.
-     *
-     * @param atividade atividade que queremos verificar
-     * @return true se estiver cheia, false se ainda houver vagas
-     */
-    private boolean isFull(Atividade atividade) {
-
-        if(atividade instanceof AulaGrupo) {
-            int totalMarcacoes = 0;
-
-            for (Marcacao marcacao : marcacoes) {
-                if (marcacao.getAtividade() == atividade) {
-                    totalMarcacoes++;
-                }
-            }
-
-            return totalMarcacoes >= ((AulaGrupo) atividade).getMaxCap();
-        }else if(atividade instanceof SessaoPersonalTrainer){
-            for (Marcacao marcacao : marcacoes) {
-                if (marcacao.getAtividade() == atividade) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        return false;
-    }
 
     // Registos
 
@@ -610,22 +593,36 @@ public class Ginasio {
     }
 
     /**
-     * Mostra todas as marcações existentes e o respetivo total faturado.
+     * Mostra todas as marcações ordenadas por custo final (decrescente).
      */
-    public void listarMarcacao() {
+    public void listarMarcacoesOrdenadas() {
         if (marcacoes.isEmpty()) {
             System.err.println("Não Existe Marcações");
             return;
         }
 
         double totalFaturado = 0.0;
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao == null) {
-                continue;
-            }
+        ArrayList<Marcacao> sorted = new ArrayList<>();
 
-            System.out.print(marcacao);
-            totalFaturado += marcacao.getCustoFinal();
+        for (Marcacao m : marcacoes) {
+            if (m != null) {
+                sorted.add(m);
+            }
+        }
+
+        for (int i = 0; i < sorted.size() - 1; i++) {
+            for (int j = 0; j < sorted.size() - 1 - i; j++) {
+                if (sorted.get(j).getCustoFinal() < sorted.get(j + 1).getCustoFinal()) {
+                    Marcacao temp = sorted.get(j);
+                    sorted.set(j, sorted.get(j + 1));
+                    sorted.set(j + 1, temp);
+                }
+            }
+        }
+
+        for (Marcacao m : sorted) {
+            System.out.print(m);
+            totalFaturado += m.getCustoFinal();
         }
         System.out.printf("Total faturado: %.2f €%n%n", totalFaturado);
     }
@@ -689,36 +686,31 @@ public class Ginasio {
         }
     }
 
-    /**
-     * Calcula quanto um sócio gastou e poupou no total das suas marcações.
-     */
-    public void mostrarValorSocio() {
 
-        int id = lerInteiro("Insira o ID do sócio", 0);
-
-        double valorTotal = 0;
-        double valorPoupado = 0;
-
-        if (id < idCount) {
-            for (Marcacao marcacao : marcacoes) {
-                if (marcacao.getSocio().getId() == id) {
-                    valorTotal += marcacao.getCustoFinal();
-                    valorPoupado += marcacao.getValorPoupado();
-                }
-            }
-
-            System.out.printf("%nValor gasto: %.2f €%nValor poupado: %.2f €%n%n",
-                    valorTotal, valorPoupado);
-        } else {
-            System.err.println("\nID invalido\n");
+    public void mostrarValoresSocio() {
+        if (socios.isEmpty()) {
+            System.err.println("\nNão existem sócios registados.\n");
+            return;
         }
+
+        int id = lerInteiro("Insira o ID: ", 0);
+
+        for(Socio s: socios){
+            if(s.getId() == id) {
+                s.showValores(marcacoes);
+                return;
+            }
+        }
+
+        System.out.println("Não foram encontradas marcações para sócio com id " + id);
     }
 
+
     /**
-     * Encerra o scanner.
+     * Encerra o scanner e guarda dados.
      */
     public void close() {
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
         scan.close();
-        //readWrite.escrever(socios, instrutores, atividades);
     }
 }

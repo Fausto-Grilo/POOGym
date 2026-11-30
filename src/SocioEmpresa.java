@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 /**
  * Representa um sócio de uma empresa.
  * Herda os dados pessoais e o desconto da classe {@link Socio}.
@@ -41,5 +43,24 @@ public class SocioEmpresa extends Socio {
         return "SE | " + getNome() + " | " + getId() + " | " + getEmail() + " | " + nif + "\n";
     }
 
+    public void showValores(ArrayList<Marcacao> marcacoes) {
+        double valorTotal = 0;
+        double valorPoupado = 0;
 
+        for (int i = 0; i < marcacoes.size(); i++) {
+            Marcacao m = marcacoes.get(i);
+
+            if (m != null && m.getSocio().getId() == getId()) {
+                valorTotal += m.getCustoFinal();
+                valorPoupado += m.getValorPoupado();
+            }
+        }
+
+        if (valorTotal > 0 || valorPoupado > 0) {
+            System.out.printf("%nValor gasto: %.2f €%nValor poupado: %.2f €%n%n",
+                    valorTotal, valorPoupado);
+        } else {
+            System.err.println("\nID inválido ou sem marcações\n");
+        }
+    }
 }

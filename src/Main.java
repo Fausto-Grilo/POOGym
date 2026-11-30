@@ -56,7 +56,7 @@ public class Main {
 
         Scanner scan = new Scanner(System.in);
 
-        Ginasio gym = new Ginasio();
+        Ginasio gym = new Ginasio(scan);
 
         // Menu principal
         while (true) {
@@ -68,10 +68,10 @@ public class Main {
             System.out.println("6 - Listar atividades");
             System.out.println("7 - Criar marcação");
             System.out.println("8 - Listar marcações");
-            System.out.println("9 - Resumo de sócios e atividades");
-            System.out.println("10 - Mostrar atividade mais popular");
-            System.out.println("11 - Mostrar valores de um sócio");
-            System.out.println("12 - Sair");
+            System.out.println("10 - Resumo de sócios e atividades");
+            System.out.println("11 - Mostrar atividade mais popular");
+            System.out.println("12 - Mostrar valores de todos os sócios");
+            System.out.println("13 - Sair");
 
             int choice = lerInteiro(scan, "Escolha: ", 1);
 
@@ -121,22 +121,22 @@ public class Main {
                     break;
 
                 case 8:
-                    gym.listarMarcacao();
-                    break;
-
-                case 9:
-                    gym.resumirAtivadade();
+                    gym.listarMarcacoesOrdenadas();
                     break;
 
                 case 10:
-                    gym.listarAtividadePopular();
+                    gym.resumirAtivadade();
                     break;
 
                 case 11:
-                    gym.mostrarValorSocio();
+                    gym.listarAtividadePopular();
                     break;
 
                 case 12:
+                    gym.mostrarValoresSocio();
+                    break;
+
+                case 13:
                     gym.close();
                     scan.close();
                     return;
@@ -146,10 +146,6 @@ public class Main {
             }
         }
     }
-
-    // Duvidas a tirar
-    // 1. separação de logica do Main
-    // 2. exclarecer a função listar_atividade_popular
 
 }
 
