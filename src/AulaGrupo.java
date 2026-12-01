@@ -93,4 +93,8 @@ public class AulaGrupo extends Atividade {
 
         return totalMarcacoes >= maxCap;
     }
+
+    public String getCategoria(){
+        return "AG";
+    }
 }

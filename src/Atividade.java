@@ -92,5 +92,5 @@ abstract class Atividade implements Serializable {
     abstract void showData();
     abstract String toWrite();
     abstract boolean isFull(List<Marcacao> marcacoes);
-
+    abstract String getCategoria();
 }
