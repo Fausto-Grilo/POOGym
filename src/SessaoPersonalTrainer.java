@@ -76,4 +76,8 @@ public class SessaoPersonalTrainer extends Atividade {
 
         return false;
     }
+
+    public String getCategoria(){
+        return "SPT";
+    }
 }

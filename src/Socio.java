@@ -98,4 +98,17 @@ abstract class Socio implements Serializable {
             System.err.println("\nID inválido ou sem marcações\n");
         }
     }
+
+    public double getValorPoupado(ArrayList<Marcacao> marcacoes) {
+        double valorPoupado = 0;
+
+        for (Marcacao m : marcacoes) {
+            if (m != null && m.getSocio().getId() == getId()) {
+                valorPoupado += m.getValorPoupado();
+            }
+        }
+
+        return valorPoupado;
+    }
+
 }

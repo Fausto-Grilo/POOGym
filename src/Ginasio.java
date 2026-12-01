@@ -360,6 +360,10 @@ public class Ginasio {
         // Registar sócio individual
         socios.add(new SocioIndividual(nome, id, email, anoNascimento));
         sICount++;
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
+
         return true;
     }
 
@@ -384,6 +388,9 @@ public class Ginasio {
         // Registar sócio empresa
         socios.add(new SocioEmpresa(nome, id, email, nif));
         sECount++;
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
         return true;
     }
 
@@ -402,6 +409,9 @@ public class Ginasio {
 
         // Criar objeto instrutor
         instrutores.add(new Instrutor(nome, genero, formacao));
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
         return true;
     }
 
@@ -436,6 +446,9 @@ public class Ginasio {
         atividades.add(new AulaGrupo(
                 nome, instrutor, data, duracao, modalidade, maxCap));
         aGCount++;
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
         return true;
     }
 
@@ -468,6 +481,9 @@ public class Ginasio {
         atividades.add(new SessaoPersonalTrainer(
                 nome, instrutor, data, duracao, nivel));
         sPTCount++;
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
 
         return true;
     }
@@ -547,6 +563,9 @@ public class Ginasio {
         }
 
         marcacoes.add(new Marcacao(socio, atividade));
+
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
+
         return true;
     }
 
@@ -659,12 +678,31 @@ public class Ginasio {
     }
 
     public void mostrarFaturacao(){
-        double aulaGrupo;
-        double personalTraining;
+        double aulaGrupo = 0;
+        double personalTraining = 0;
 
         for(Marcacao m: marcacoes){
-            m.getCustoFinal();
+            if(m.getAtividade().getCategoria().equals("AG")) aulaGrupo += m.getCustoFinal();
+            else if (m.getAtividade().getCategoria().equals("SPT")) personalTraining += m.getCustoFinal();
         }
+
+        System.out.printf("\n\nSessões de Personal Training: %.2f €%n", personalTraining);
+        System.out.printf("Aulas de Grupo: %.2f €%n", aulaGrupo);
+        System.out.printf("Custo Final: %.2f €%n\n\n", aulaGrupo+personalTraining);
+    }
+
+    public void mostarMaisPoupado(){
+        double maior = 0;
+        Socio socio = null;
+        for(Socio s: socios){
+            double v = s.getValorPoupado(marcacoes);
+            if(v > maior) {
+                maior = v;
+                socio = s;
+            }
+        }
+
+        System.out.printf("\n\nSócio que mais poupou foi: %s e poupou %.2f €%n\n\n", socio.getNome(), maior);
     }
 
 
