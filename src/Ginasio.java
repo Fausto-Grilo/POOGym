@@ -658,6 +658,15 @@ public class Ginasio {
         System.out.println("Não foram encontradas marcações para sócio com id " + id);
     }
 
+    public void mostrarFaturacao(){
+        double aulaGrupo;
+        double personalTraining;
+
+        for(Marcacao m: marcacoes){
+            m.getCustoFinal();
+        }
+    }
+
 
     /**
      * Encerra o scanner e guarda dados.
