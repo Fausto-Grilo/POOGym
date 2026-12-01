@@ -691,6 +691,20 @@ public class Ginasio {
         System.out.printf("Custo Final: %.2f €%n\n\n", aulaGrupo+personalTraining);
     }
 
+    public void mostarMaisPoupado(){
+        double maior = 0;
+        Socio socio = null;
+        for(Socio s: socios){
+            double v = s.getValorPoupado(marcacoes);
+            if(v > maior) {
+                maior = v;
+                socio = s;
+            }
+        }
+
+        System.out.printf("\n\nSócio que mais poupou foi: %s e poupou %.2f €%n\n\n", socio.getNome(), maior);
+    }
+
 
     /**
      * Encerra o scanner e guarda dados.

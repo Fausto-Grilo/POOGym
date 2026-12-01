@@ -36,7 +36,8 @@ public class Main {
             System.out.println("10 - Mostrar atividade mais popular");
             System.out.println("11 - Mostrar valores de um sócio");
             System.out.println("12 - Mostrar faturação");
-            System.out.println("13 - Sair");
+            System.out.println("13 - Mostrar sócio que mais poupou");
+            System.out.println("14 - Sair");
 
             int choice = InputUtils.lerInteiro(scan, "Escolha: ", 1);
 
@@ -106,6 +107,10 @@ public class Main {
                     break;
 
                 case 13:
+                    gym.mostarMaisPoupado();
+                    break;
+
+                case 14:
                     gym.close();
                     scan.close();
                     return;
