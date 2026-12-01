@@ -1,3 +1,5 @@
+import java.io.Serializable;
+
 /**
  * Representa uma marcação de um sócio numa atividade.
  * Guarda o preço final e o valor poupado com o desconto.
@@ -5,7 +7,7 @@
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-public class Marcacao {
+public class Marcacao implements Serializable {
 
     // Variáveis
 
@@ -56,7 +58,6 @@ public class Marcacao {
      * @return informação sobre o sócio, a atividade, a data,
      *         o custo final e o valor poupado
      */
-    @Override
     public String toString() {
         return "Sócio: " + socio.getNome()
                 + "\nAtividade: " + atividade.getNome()

@@ -1,12 +1,7 @@
-import java.time.DateTimeException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Scanner;
-import java.time.Year;
 
 /**
- * Gere o menu principal e as operações do sistema de gestão
- * de sócios, atividades e marcações.
+ * Gere o menu principal
  *
  * @author Fausto Henriques
  * @author Rodrigo Correia
@@ -14,37 +9,6 @@ import java.time.Year;
 
 
 public class Main {
-
-    /**
-     * Lê um número inteiro e verifica se respeita o valor mínimo.
-     *
-     * @param scan scanner
-     * @param mensagem mensagem apresentada ao utilizador
-     * @param minimo valor mínimo permitido
-     * @return número inteiro introduzido
-     */
-    private static int lerInteiro(Scanner scan, String mensagem, int minimo) {
-        while (true) {
-            System.out.println(mensagem);
-
-            String entrada = scan.nextLine().trim();
-
-            try {
-                int valor = Integer.parseInt(entrada);
-
-                if (valor >= minimo) {
-                    return valor;
-                }
-
-                System.out.println(
-                        "O valor mínimo permitido é " + minimo + ". Tente novamente.");
-
-            } catch (NumberFormatException e) {
-                System.out.println(
-                        "Insira um número inteiro válido. Tente novamente.");
-            }
-        }
-    }
 
 
     /**
@@ -56,7 +20,7 @@ public class Main {
 
         Scanner scan = new Scanner(System.in);
 
-        Ginasio gym = new Ginasio();
+        Ginasio gym = new Ginasio(scan);
 
         // Menu principal
         while (true) {
@@ -73,7 +37,7 @@ public class Main {
             System.out.println("11 - Mostrar valores de um sócio");
             System.out.println("12 - Sair");
 
-            int choice = lerInteiro(scan, "Escolha: ", 1);
+            int choice = InputUtils.lerInteiro(scan, "Escolha: ", 1);
 
             switch (choice) {
                 case 1:
@@ -92,7 +56,7 @@ public class Main {
                     System.out.println("1 - Registar aula de grupo");
                     System.out.println("2 - Registar sessão personal trainer");
 
-                    int c = lerInteiro(scan, "Escolha: ", 1);
+                    int c = InputUtils.lerInteiro(scan, "Escolha: ", 1);
 
                     switch (c) {
                         case 1:
@@ -121,7 +85,7 @@ public class Main {
                     break;
 
                 case 8:
-                    gym.listarMarcacao();
+                    gym.listarMarcacoesOrdenadas();
                     break;
 
                 case 9:
@@ -133,7 +97,7 @@ public class Main {
                     break;
 
                 case 11:
-                    gym.mostrarValorSocio();
+                    gym.mostrarValoresSocio();
                     break;
 
                 case 12:
@@ -146,10 +110,6 @@ public class Main {
             }
         }
     }
-
-    // Duvidas a tirar
-    // 1. separação de logica do Main
-    // 2. exclarecer a função listar_atividade_popular
 
 }
 

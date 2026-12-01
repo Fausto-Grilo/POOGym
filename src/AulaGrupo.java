@@ -1,3 +1,5 @@
+import java.util.List;
+
 /**
  * Representa uma aula de grupo, com uma modalidade e capacidade máxima.
  * Herda os atributos da classe {@link Atividade}.
@@ -55,6 +57,9 @@ public class AulaGrupo extends Atividade {
      */
     public int getMaxCap(){return maxCap;}
 
+    public String toWrite(){
+        return "AG | " + getNome() + " | " + getInstrutor().getNome() + " | " + getDate().getDate() + " | " + getDuracao() + " | " + modalidadeEnum + " | " + maxCap + "\n";
+    }
 
     /**
      * Determina o preço base da aula de grupo a partir da modalidade.
@@ -77,4 +82,15 @@ public class AulaGrupo extends Atividade {
         }
     }
 
+    public boolean isFull(List<Marcacao> marcacoes) {
+        int totalMarcacoes = 0;
+
+        for (Marcacao marcacao : marcacoes) {
+            if (marcacao.getAtividade() == this) {
+                totalMarcacoes++;
+            }
+        }
+
+        return totalMarcacoes >= maxCap;
+    }
 }

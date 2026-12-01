@@ -1,3 +1,5 @@
+import java.util.List;
+
 /**
  * Representa uma sessão de treino personalizada.
  * Herda os atributos da classe {@link Atividade}.
@@ -42,6 +44,9 @@ public class SessaoPersonalTrainer extends Atividade {
         System.out.printf("Preço base: %.2f €%n%n", getCustoBase());
     }
 
+    public String toWrite(){
+        return "SPT | " + getNome() + " | " + getInstrutor().getNome() + " | " + getDate().getDate() + " | " + getDuracao() + " | " + nivelEnum + "\n";
+    }
 
     /**
      * Determina o preço base da sessão de personal training a partir do nível.
@@ -62,5 +67,13 @@ public class SessaoPersonalTrainer extends Atividade {
         }
     }
 
+    public boolean isFull(List<Marcacao> marcacoes){
+        for (Marcacao marcacao : marcacoes) {
+            if (marcacao.getAtividade() == this) {
+                return true;
+            }
+        }
 
+        return false;
+    }
 }

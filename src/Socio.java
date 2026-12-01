@@ -1,10 +1,13 @@
+import java.io.Serializable;
+import java.util.ArrayList;
+
 /**
  * Representa um sócio, com os respetivos dados pessoais e desconto.
  *
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-public class Socio {
+abstract class Socio implements Serializable {
 
     // Variáveis
 
@@ -69,5 +72,30 @@ public class Socio {
      */
     public String getEmail() {
         return email;
+    }
+
+    abstract void showData();
+    abstract String toWrite();
+
+    /**
+     * Mostra o total gasto e poupado pelo sócio nas suas marcações.
+     */
+    public void showValores(ArrayList<Marcacao> marcacoes) {
+        double valorTotal = 0;
+        double valorPoupado = 0;
+
+        for (Marcacao m : marcacoes) {
+            if (m != null && m.getSocio().getId() == getId()) {
+                valorTotal += m.getCustoFinal();
+                valorPoupado += m.getValorPoupado();
+            }
+        }
+
+        if (valorTotal > 0 || valorPoupado > 0) {
+            System.out.printf("%nValor gasto: %.2f €%nValor poupado: %.2f €%n%n",
+                    valorTotal, valorPoupado);
+        } else {
+            System.err.println("\nID inválido ou sem marcações\n");
+        }
     }
 }

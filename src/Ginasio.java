@@ -2,82 +2,66 @@ import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
 
+
+/**
+ * Gere as operações do sistema de gestão de sócios, atividades e marcações.
+ *
+ * @author Fausto Henriques
+ * @author Rodrigo Correia
+ */
 public class Ginasio {
 
-    private ArrayList<SocioEmpresa> sociosEmpresa;
-    private ArrayList<SocioIndividual> sociosIndividual;
+    private ArrayList<Socio> socios;
     private ArrayList<Instrutor> instrutores;
-    private ArrayList<AulaGrupo> aulasGrupo;
-    private ArrayList<SessaoPersonalTrainer> sessoesPersonalTrainer;
+    private ArrayList<Atividade> atividades;
     private ArrayList<Marcacao> marcacoes;
     private Scanner scan;
+    private ReadWrite readWrite = new ReadWrite();
 
     /** Contador utilizado para atribuir IDs aos sócios. */
-    private int idCount = 0;
+    int idCount = 0;
+
+    int sICount = 0;
+    int sECount = 0;
+
+    int aGCount = 0;
+    int sPTCount = 0;
+
+
 
     /**
      * Construtor da Classe
      */
 
-    public Ginasio() {
-        sociosEmpresa = new ArrayList<>();
-        sociosIndividual = new ArrayList<>();
+    public Ginasio(Scanner scan) {
+        this.scan = scan;
+        socios = new ArrayList<>();
         instrutores = new ArrayList<>();
-        aulasGrupo = new ArrayList<>();
-        sessoesPersonalTrainer = new ArrayList<>();
+        atividades = new ArrayList<>();
         marcacoes = new ArrayList<>();
-        scan = new Scanner(System.in);
 
-        carregarDadosDemo();
+        int[] idCount = {0};
+        int[] sICount = {0};
+        int[] sECount = {0};
+        int[] aGCount = {0};
+        int[] sPTCount = {0};
+
+        readWrite.ler(socios, instrutores, atividades, marcacoes, idCount, sICount, sECount, aGCount, sPTCount);
+
+        this.idCount = idCount[0];
+        this.sICount = sICount[0];
+        this.sECount = sECount[0];
+        this.aGCount = aGCount[0];
+        this.sPTCount = sPTCount[0];
     }
 
     // Lógica
 
-    /**
-     * Cria os dados de demonstração exigidos para a Fase 1.
-     * Os dados são criados em memória; não são lidos nem escritos em ficheiros.
-     */
-    private void carregarDadosDemo() {
 
-        sociosIndividual.add(new SocioIndividual("Ana Silva", idCount++, "ana.silva@example.com", 1999));
-        sociosIndividual.add(new SocioIndividual("João Pereira", idCount++, "joao.pereira@example.com", 2010));
-        sociosIndividual.add(new SocioIndividual("Maria Costa", idCount++, "maria.costa@example.com", 1958));
-
-        sociosEmpresa.add(new SocioEmpresa("Zé Pedro", idCount++, "contacto@horizonte.example", "501234567"));
-        sociosEmpresa.add(new SocioEmpresa("Maria Irene", idCount++, "geral@atlantico.example", "509876543"));
-        sociosEmpresa.add(new SocioEmpresa("Pedro Mendes", idCount++, "info@pinhal.example", "502345678"));
-
-        Instrutor instrutorAna = new Instrutor("Ana Martins", "Feminino", "Licenciatura em Desporto; Yoga");
-        Instrutor instrutorBruno = new Instrutor("Bruno Costa", "Masculino", "Personal Training; CrossFit");
-        Instrutor instrutorCarla = new Instrutor("Carla Santos", "Feminino", "Spinning; Zumba");
-        Instrutor instrutorDiogo = new Instrutor("Diogo Rocha", "Masculino", "Treino funcional; Musculação");
-        instrutores.add(instrutorAna);
-        instrutores.add(instrutorBruno);
-        instrutores.add(instrutorCarla);
-        instrutores.add(instrutorDiogo);
-
-        // Quatro aulas de grupo com os preços definidos no enunciado.
-        aulasGrupo.add(new AulaGrupo("Yoga de manhã", instrutorAna, new Tempo(2026, 10, 26, 9, 0), 60, ModalidadeEnum.Yoga, 10));
-        aulasGrupo.add(new AulaGrupo("Spinning de manhã", instrutorAna, new Tempo(2026, 10, 26, 10, 30), 45, ModalidadeEnum.Spinning, 12));
-        aulasGrupo.add(new AulaGrupo("Zumba de manhã", instrutorCarla, new Tempo(2026, 10, 27, 9, 0), 60, ModalidadeEnum.Zumba, 12));
-        aulasGrupo.add(new AulaGrupo("CrossFit de manhã", instrutorBruno, new Tempo(2026, 10, 27, 10, 30), 60, ModalidadeEnum.CrossFit, 8));
-
-        // Quatro sessões de PT com os preços definidos no enunciado.
-        sessoesPersonalTrainer.add(new SessaoPersonalTrainer("PT Iniciação A", instrutorBruno, new Tempo(2026, 10, 28, 9, 0), 45, NivelEnum.Iniciação));
-        sessoesPersonalTrainer.add(new SessaoPersonalTrainer("PT Intermédio A", instrutorCarla, new Tempo(2026, 10, 28, 10, 0), 60, NivelEnum.Intermédio));
-        sessoesPersonalTrainer.add(new SessaoPersonalTrainer("PT Avançado A", instrutorDiogo, new Tempo(2026, 10, 29, 9, 0), 60, NivelEnum.Avançado));
-        sessoesPersonalTrainer.add(new SessaoPersonalTrainer("PT Iniciação B", instrutorAna, new Tempo(2026, 10, 29, 10, 30), 45, NivelEnum.Iniciação));
-
-        // Seis marcações iniciais para demonstrar descontos e listagens.
-        marcacoes.add(new Marcacao(sociosIndividual.get(0), aulasGrupo.get(0)));
-        marcacoes.add(new Marcacao(sociosIndividual.get(1), aulasGrupo.get(1)));
-        marcacoes.add(new Marcacao(sociosIndividual.get(2), aulasGrupo.get(2)));
-        marcacoes.add(new Marcacao(sociosEmpresa.get(0), aulasGrupo.get(3)));
-        marcacoes.add(new Marcacao(sociosEmpresa.get(1), sessoesPersonalTrainer.get(0)));
-        marcacoes.add(new Marcacao(sociosEmpresa.get(2), sessoesPersonalTrainer.get(1)));
-    }
 
     /**
      * Lê um texto e verifica se está preenchido e se corresponde ao formato indicado.
@@ -108,34 +92,7 @@ public class Ginasio {
         }
     }
 
-    /**
-     * Lê um número inteiro e verifica se respeita o valor mínimo.
-     *
-     * @param mensagem mensagem apresentada ao utilizador
-     * @param minimo valor mínimo permitido
-     * @return número inteiro introduzido
-     */
-    private int lerInteiro(String mensagem, int minimo) {
-        while (true) {
-            System.out.println(mensagem);
-
-            String entrada = scan.nextLine().trim();
-
-            try {
-                int valor = Integer.parseInt(entrada);
-
-                if (valor >= minimo) {
-                    return valor;
-                }
-
-                System.out.println("O valor mínimo permitido é " + minimo + ". Tente novamente.");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Insira um número inteiro válido. Tente novamente.");
-            }
-        }
-    }
-
+    
     /**
      * Lê uma data e hora e verifica se os valores são válidos.
      *
@@ -194,7 +151,7 @@ public class Ginasio {
                 System.out.println(i + " - " + instrutores.get(i).getNome());
             }
 
-            int escolha = lerInteiro("Escolha um Instrutor:", 0);
+            int escolha = InputUtils.lerInteiro(scan, "Escolha um Instrutor:", 0);
 
             if (escolha < instrutores.size()) {
                 return instrutores.get(escolha);
@@ -209,98 +166,30 @@ public class Ginasio {
      *
      * @return sócio escolhido, ou null se a lista estiver vazia
      */
-    private SocioIndividual selecionarSocioIndividual() {
-
-        if (sociosIndividual.isEmpty()) {
-            System.err.println("Não existem socios individuais registados.");
-            return null;
-        }
-
-        while (true) {
-            System.out.println("Lista de Sócios Individuais:");
-
-            for (int i = 0; i < sociosIndividual.size(); i++) {
-                System.out.println(i + " - " + sociosIndividual.get(i).getNome());
-            }
-
-            int escolha = lerInteiro("Escolha um Sócio Individual:", 0);
-
-            if (escolha < sociosIndividual.size()) {
-                return sociosIndividual.get(escolha);
-            }
-
-            System.out.println("Escolha um sócio válido.");
-        }
-    }
-
-    /**
-     * Permite escolher um sócio empresa da lista disponível.
-     *
-     * @return sócio escolhido, ou null se a lista estiver vazia
-     */
-    private SocioEmpresa selecionarSocioEmpresa() {
-
-        if (sociosEmpresa.isEmpty()) {
-            System.err.println("Não existem socios empresa registados.");
-            return null;
-        }
-
-        while (true) {
-            System.out.println("Lista de Sócios Empresa:");
-
-            for (int i = 0; i < sociosEmpresa.size(); i++) {
-                System.out.println(i + " - " + sociosEmpresa.get(i).getNome());
-            }
-
-            int escolha = lerInteiro("Escolha um Sócio Empresa:", 0);
-
-            if (escolha < sociosEmpresa.size()) {
-                return sociosEmpresa.get(escolha);
-            }
-
-            System.out.println("Escolha um sócio válido.");
-        }
-    }
-
-    /**
-     * Permite escolher o tipo de sócio e selecionar um sócio registado.
-     *
-     * @return sócio escolhido, ou null se o utilizador voltar atrás
-     */
     private Socio selecionarSocio() {
 
+        if (socios.isEmpty()) {
+            System.err.println("Não existem socios registados.");
+            return null;
+        }
+
         while (true) {
-            System.out.println("1- Sócio Individual");
-            System.out.println("2- Socio Empresa");
-            System.out.println("3- Back");
+            System.out.println("Lista de Sócios:");
 
-            int choice = lerInteiro("Escolha", 1);
-
-            switch (choice) {
-                case 1: {
-                    SocioIndividual socioIndividual = selecionarSocioIndividual();
-                    if (socioIndividual != null) {
-                        return socioIndividual;
-                    }
-                    continue;
-                }
-
-                case 2: {
-                    SocioEmpresa socioEmpresa = selecionarSocioEmpresa();
-                    if (socioEmpresa != null) {
-                        return socioEmpresa;
-                    }
-                    continue;
-                }
-
-                case 3:
-                    return null;
-
-                default:
-                    continue;
+            for (int i = 0; i < socios.size(); i++) {
+                System.out.println(i + " - " + socios.get(i).getNome());
             }
+
+            int escolha = InputUtils.lerInteiro(scan, "Escolha um Sócio:", 0);
+
+            if (escolha < socios.size()) {
+                return socios.get(escolha);
+            }
+
+            System.out.println("Escolha um sócio válido.");
         }
     }
+
 
     /**
      * Apresenta as modalidades disponíveis e permite escolher uma.
@@ -317,7 +206,7 @@ public class Ginasio {
                 System.out.println(i + " - " + values[i]);
             }
 
-            int choice = lerInteiro("Escolha uma modalidade:", 0);
+            int choice = InputUtils.lerInteiro(scan, "Escolha uma modalidade:", 0);
 
             if (choice >= 0 && choice < values.length) {
                 return values[choice];
@@ -341,7 +230,7 @@ public class Ginasio {
                 System.out.println(i + " - " + values[i]);
             }
 
-            int choice = lerInteiro("Escolha um Nivel: ", 0);
+            int choice = InputUtils.lerInteiro(scan, "Escolha um Nivel: ", 0);
 
             if (choice >= 0 && choice < values.length) {
                 return values[choice];
@@ -353,221 +242,94 @@ public class Ginasio {
     /**
      * Permite escolher uma aula de grupo da lista disponível.
      *
-     * @return aula escolhida, ou null se a lista estiver vazia ou cheia
+     * @return aula escolhida, ou null se a lista estiver vazia
      */
-    private AulaGrupo selecionarAulaGrupo() {
+    private Atividade selecionarAtividade() {
 
-        if (aulasGrupo.isEmpty()) {
+        if (atividades.isEmpty()) {
             System.err.println("Não existem aulas de grupo registadas.");
             return null;
         }
 
         while (true) {
-            System.out.println("Lista de Aulas de Grupo:");
+            System.out.println("Lista de Atividades:");
 
-            for (int i = 0; i < aulasGrupo.size(); i++) {
-                System.out.println(i + " - " + aulasGrupo.get(i).getNome());
+            for (int i = 0; i < atividades.size(); i++) {
+                System.out.println(i + " - " + atividades.get(i).getNome());
             }
 
-            int escolha = lerInteiro("Escolha uma Aula de Grupo:", 0);
+            int escolha = InputUtils.lerInteiro(scan, "Escolha uma atividade:", 0);
 
-            if (escolha < aulasGrupo.size()) {
-                if (!isAGFull(aulasGrupo.get(escolha))) {
-                    return aulasGrupo.get(escolha);
+            if (escolha < atividades.size()) {
+                Atividade escolhida = atividades.get(escolha);
+                if (!escolhida.isFull(marcacoes)) {
+                    return escolhida;
                 } else {
-                    System.err.println("Aula cheia, escolha outra");
-                    return null;
+                    System.err.println("Atividade cheia, escolha outra");
+                    // continua o loop para escolher outra
                 }
             } else {
-                System.err.println("Escolha uma aula válida.");
+                System.err.println("Escolha uma atividade válida.");
             }
         }
     }
 
+
+
     /**
-     * Permite escolher uma sessão de Personal Training da lista disponível.
+     * Verifica se existe sobreposição de horários na lista de atividades dadas.
      *
-     * @return sessão escolhida, ou null se a lista estiver vazia ou cheia
+     * @param atividadesExistentes lista de atividades a verificar
+     * @param tempo data e hora da nova atividade
+     * @param duracao duração da nova atividade em minutos
+     * @return true se não existir sobreposição, false caso contrário
      */
-    private SessaoPersonalTrainer selecionarSessaoPT() {
+    private boolean verificarSobreposicao(List<Atividade> atividadesExistentes, Tempo tempo, int duracao) {
+        for (Atividade a : atividadesExistentes) {
+            Tempo dataExistente = a.getDate();
 
-        if (sessoesPersonalTrainer.isEmpty()) {
-            System.err.println("Não existem sessões de PT registadas.");
-            return null;
-        }
+            if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
+                int inicioExistente = dataExistente.getMinutes();
+                int fimExistente = inicioExistente + a.getDuracao();
 
-        while (true) {
-            System.out.println("Lista de Sessões de Personal Training:");
+                int inicioNovo = tempo.getMinutes();
+                int fimNovo = inicioNovo + duracao;
 
-            for (int i = 0; i < sessoesPersonalTrainer.size(); i++) {
-                System.out.println(i + " - " + sessoesPersonalTrainer.get(i).getNome());
-            }
-
-            int escolha = lerInteiro("Escolha uma Sessão de Personal Training:", 0);
-
-            if (escolha < sessoesPersonalTrainer.size()) {
-                if (!isSPTFull(sessoesPersonalTrainer.get(escolha))) {
-                    return sessoesPersonalTrainer.get(escolha);
-                } else {
-                    System.err.println("Sessão cheia, escolha outra");
-                    return null;
+                if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
+                    System.err.println("\nSobreposição de atividades.\n");
+                    return false;
                 }
-            } else {
-                System.err.println("Escolha uma sessão válida.");
-            }
-
-            System.out.println("Escolha uma sessão válida.");
-        }
-    }
-
-    /**
-     * Permite escolher o tipo de atividade e selecionar uma atividade registada.
-     *
-     * @return atividade escolhida, ou null se o utilizador voltar atrás
-     */
-    private Atividade selecionarAtividade() {
-
-        while (true) {
-            System.out.println("1- Aula de Grupo");
-            System.out.println("2- Sessão Personal Training");
-            System.out.println("3- Back");
-
-            int choice = lerInteiro("Escolha", 1);
-
-            switch (choice) {
-                case 1:
-                    Atividade aG = selecionarAulaGrupo();
-                    if (aG != null) {
-                        return aG;
-                    }
-                    continue;
-
-                case 2:
-                    Atividade sPT = selecionarSessaoPT();
-                    if (sPT != null) {
-                        return sPT;
-                    }
-                    continue;
-
-                case 3:
-                    return null;
-
-                default:
-                    continue;
             }
         }
+        return true;
     }
 
     /**
      * Verifica se o sócio já tem uma marcação que coincide com o horário da atividade escolhida.
-     *
-     * @param socio sócio que pretende fazer a marcação
-     * @param tempo data e hora da nova atividade
-     * @param duracao duração da nova atividade em minutos
-     * @return true se não existir sobreposição, false caso contrário
      */
     private boolean verificarSobrePosicoes(Socio socio, Tempo tempo, int duracao) {
-
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao.getSocio().equals(socio)) {
-
-                Tempo dataExistente = marcacao.getAtividade().getDate();
-
-                if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
-
-                    int inicioExistente = dataExistente.getMinutes();
-
-                    int fimExistente = inicioExistente + marcacao.getAtividade().getDuracao();
-
-                    int inicioNovo = tempo.getMinutes();
-                    int fimNovo = inicioNovo + duracao;
-
-                    if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
-                        System.err.println("\nSobreposição de atividades.\n");
-                        return false;
-                    }
-                }
+        List<Atividade> atividadesDoSocio = new ArrayList<>();
+        for (Marcacao m : marcacoes) {
+            if (m.getSocio().equals(socio)) {
+                atividadesDoSocio.add(m.getAtividade());
             }
         }
-
-        return true;
+        return verificarSobreposicao(atividadesDoSocio, tempo, duracao);
     }
 
     /**
      * Verifica se o instrutor já tem uma atividade que coincide com o horário da atividade escolhida.
-     *
-     * @param instrutor instrutor que pretende lecionar a atividade
-     * @param tempo data e hora da nova atividade
-     * @param duracao duração da nova atividade em minutos
-     * @return true se não existir sobreposição, false caso contrário
      */
     private boolean verificarSobrePosicoesInstrutor(Instrutor instrutor, Tempo tempo, int duracao) {
-
-        ArrayList<Atividade> atividades = new ArrayList<>();
-        atividades.addAll(aulasGrupo);
-        atividades.addAll(sessoesPersonalTrainer);
-
-        for (Atividade atividade : atividades) {
-            if (atividade.getInstrutor().equals(instrutor)) {
-
-                Tempo dataExistente = atividade.getDate();
-
-                // Se no mesmo dia
-                if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
-
-                    int inicioExistente = dataExistente.getMinutes();
-
-                    int fimExistente = inicioExistente + atividade.getDuracao();
-
-                    int inicioNovo = tempo.getMinutes();
-                    int fimNovo = inicioNovo + duracao;
-
-                    if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
-                        System.err.println("\nSobreposição de atividades.\n");
-                        return false;
-                    }
-                }
+        List<Atividade> atividadesDoInstrutor = new ArrayList<>();
+        for (Atividade a : atividades) {
+            if (a.getInstrutor().equals(instrutor)) {
+                atividadesDoInstrutor.add(a);
             }
         }
-
-        return true;
+        return verificarSobreposicao(atividadesDoInstrutor, tempo, duracao);
     }
 
-    /**
-     * Verifica se a aula já está cheia.
-     *
-     * @param aulaGrupo aula que queremos verificar
-     * @return true se estiver cheia, false se ainda houver vagas
-     */
-    private boolean isAGFull(AulaGrupo aulaGrupo) {
-
-        int totalMarcacoes = 0;
-
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao.getAtividade() == aulaGrupo) {
-                totalMarcacoes++;
-            }
-        }
-
-        return totalMarcacoes >= aulaGrupo.getMaxCap();
-    }
-
-    /**
-     * Verifica se a sessão de PT já está cheia.
-     *
-     * @param sessaoPersonalTrainer sessão que queremos verificar
-     * @return true se estiver cheia, false se ainda houver vaga
-     */
-    private boolean isSPTFull(SessaoPersonalTrainer sessaoPersonalTrainer) {
-
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao.getAtividade() == sessaoPersonalTrainer) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     // Registos
 
@@ -589,14 +351,15 @@ public class Ginasio {
 
         int anoNascimento;
         do {
-            anoNascimento = lerInteiro("Insira o ano de nascimento: ", 1900);
+            anoNascimento = InputUtils.lerInteiro(scan, "Insira o ano de nascimento: ", 1900);
             if (anoNascimento > Year.now().getValue()) {
                 System.out.println("O ano de nascimento não pode ser futuro.");
             }
         } while (anoNascimento > Year.now().getValue());
 
         // Registar sócio individual
-        sociosIndividual.add(new SocioIndividual(nome, id, email, anoNascimento));
+        socios.add(new SocioIndividual(nome, id, email, anoNascimento));
+        sICount++;
         return true;
     }
 
@@ -619,7 +382,8 @@ public class Ginasio {
                 "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
         // Registar sócio empresa
-        sociosEmpresa.add(new SocioEmpresa(nome, id, email, nif));
+        socios.add(new SocioEmpresa(nome, id, email, nif));
+        sECount++;
         return true;
     }
 
@@ -652,7 +416,7 @@ public class Ginasio {
 
         Tempo data = lerData();
 
-        int duracao = lerInteiro("Insira a duração (minutos):", 1);
+        int duracao = InputUtils.lerInteiro(scan, "Insira a duração (minutos):", 1);
 
         Instrutor instrutor = selecionarInstrutor();
 
@@ -667,11 +431,11 @@ public class Ginasio {
 
         ModalidadeEnum modalidade = selecionarModalidade();
 
-        int maxCap = lerInteiro("Insira a capacidade máxima: ", 1);
+        int maxCap = InputUtils.lerInteiro(scan, "Insira a capacidade máxima: ", 1);
 
-        aulasGrupo.add(new AulaGrupo(
+        atividades.add(new AulaGrupo(
                 nome, instrutor, data, duracao, modalidade, maxCap));
-
+        aGCount++;
         return true;
     }
 
@@ -686,7 +450,7 @@ public class Ginasio {
 
         Tempo data = lerData();
 
-        int duracao = lerInteiro("Insira a duração (minutos):", 1);
+        int duracao = InputUtils.lerInteiro(scan, "Insira a duração (minutos):", 1);
 
         Instrutor instrutor = selecionarInstrutor();
 
@@ -701,8 +465,9 @@ public class Ginasio {
 
         NivelEnum nivel = selecionarNivel();
 
-        sessoesPersonalTrainer.add(new SessaoPersonalTrainer(
+        atividades.add(new SessaoPersonalTrainer(
                 nome, instrutor, data, duracao, nivel));
+        sPTCount++;
 
         return true;
     }
@@ -712,25 +477,13 @@ public class Ginasio {
      */
     public void listarSocios() {
 
-        if (sociosIndividual.isEmpty() && sociosEmpresa.isEmpty()) {
+        if (socios.isEmpty()) {
             System.err.println("Não existem sócios registados");
             return;
         }
 
-        if (!sociosIndividual.isEmpty()) {
-            System.out.println("\nSócios Individuais\n");
-
-            for (int i = 0; i < sociosIndividual.size(); i++) {
-                sociosIndividual.get(i).showData();
-            }
-        }
-
-        if (!sociosEmpresa.isEmpty()) {
-            System.out.println("\nSócios Empresas\n");
-
-            for (int i = 0; i < sociosEmpresa.size(); i++) {
-                sociosEmpresa.get(i).showData();
-            }
+        for (Socio s : socios) {
+            s.showData();
         }
     }
 
@@ -739,26 +492,18 @@ public class Ginasio {
      */
     public void listarAtividades() {
 
-        if (aulasGrupo.isEmpty() && sessoesPersonalTrainer.isEmpty()) {
+        if (atividades.isEmpty()) {
             System.err.println("Não Existe Atividades Registadas");
             return;
         }
 
-        if (!aulasGrupo.isEmpty()) {
-            System.out.println("\nAulas de Grupo\n");
+        System.out.println("\nAulas de Grupo\n");
 
-            for (int i = 0; i < aulasGrupo.size(); i++) {
-                aulasGrupo.get(i).showData();
-            }
+        for (int i = 0; i < atividades.size(); i++) {
+            atividades.get(i).showData();
         }
 
-        if (!sessoesPersonalTrainer.isEmpty()) {
-            System.out.println("\nSessões de Personal Trainer\n");
 
-            for (int i = 0; i < sessoesPersonalTrainer.size(); i++) {
-                sessoesPersonalTrainer.get(i).showData();
-            }
-        }
     }
 
     /**
@@ -806,22 +551,28 @@ public class Ginasio {
     }
 
     /**
-     * Mostra todas as marcações existentes e o respetivo total faturado.
+     * Mostra todas as marcações ordenadas por custo final (decrescente).
      */
-    public void listarMarcacao() {
+    public void listarMarcacoesOrdenadas() {
         if (marcacoes.isEmpty()) {
             System.err.println("Não Existe Marcações");
             return;
         }
 
         double totalFaturado = 0.0;
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao == null) {
-                continue;
-            }
+        ArrayList<Marcacao> sorted = new ArrayList<>();
 
-            System.out.print(marcacao);
-            totalFaturado += marcacao.getCustoFinal();
+        for (Marcacao m : marcacoes) {
+            if (m != null) {
+                sorted.add(m);
+            }
+        }
+
+        sorted.sort(Comparator.comparingDouble(Marcacao::getCustoFinal).reversed());
+
+        for (Marcacao m : sorted) {
+            System.out.print(m);
+            totalFaturado += m.getCustoFinal();
         }
         System.out.printf("Total faturado: %.2f €%n%n", totalFaturado);
     }
@@ -831,32 +582,38 @@ public class Ginasio {
      */
     public void resumirAtivadade() {
 
-        System.out.println("\nSócios Individuais: " + sociosIndividual.size());
-        System.out.println("Sócios Empresa: " + sociosEmpresa.size());
-        System.out.println("Aulas de Grupo: " + aulasGrupo.size());
-        System.out.println(
-                "Sessões de Personal Training: "
-                        + sessoesPersonalTrainer.size() + '\n');
+
+
+
+        System.out.println("Sócios Individual: " + sICount);
+        System.out.println("Sócios Empresa: " + sECount);
+        System.out.println("Aulas de Grupo: " + aGCount);
+        System.out.println("Sessões de Personal Training: " + sPTCount + '\n');
     }
+
+    // Falar com o professor sobre isto(Comparação de Atividades com Atividades da Marcação)
+
 
     /**
      * Identifica e apresenta a atividade com mais marcações.
+     *
+     * Corrigir loop
      */
     public void listarAtividadePopular() {
-        if (marcacoes.isEmpty()) {
+        if (atividades.isEmpty()) {
+            System.err.println("\nNão existem atividades registadas.\n");
+            return;
+        }
+
+        if(marcacoes.isEmpty()){
             System.err.println("\nNão existem marcações registadas.\n");
             return;
         }
 
-        Atividade maisPopular = null;
+        Atividade maisPopular = atividades.get(0);
         int maximo = 0;
 
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao == null) {
-                continue;
-            }
-
-            Atividade atividade = marcacao.getAtividade();
+        for (Atividade atividade : atividades) {
             int contagem = 0;
 
             for (Marcacao outra : marcacoes) {
@@ -864,7 +621,7 @@ public class Ginasio {
                     continue;
                 }
 
-                if (outra.getAtividade().equals(atividade)) {
+                if (outra.getAtividade().getNome().equals(atividade.getNome())) {
                     contagem++;
                 }
             }
@@ -882,35 +639,31 @@ public class Ginasio {
         }
     }
 
-    /**
-     * Calcula quanto um sócio gastou e poupou no total das suas marcações.
-     */
-    public void mostrarValorSocio() {
 
-        int id = lerInteiro("Insira o ID do sócio", 0);
-
-        double valorTotal = 0;
-        double valorPoupado = 0;
-
-        if (id < idCount) {
-            for (Marcacao marcacao : marcacoes) {
-                if (marcacao.getSocio().getId() == id) {
-                    valorTotal += marcacao.getCustoFinal();
-                    valorPoupado += marcacao.getValorPoupado();
-                }
-            }
-
-            System.out.printf("%nValor gasto: %.2f €%nValor poupado: %.2f €%n%n",
-                    valorTotal, valorPoupado);
-        } else {
-            System.err.println("\nID invalido\n");
+    public void mostrarValoresSocio() {
+        if (socios.isEmpty()) {
+            System.err.println("\nNão existem sócios registados.\n");
+            return;
         }
+
+        int id = InputUtils.lerInteiro(scan, "Insira o ID: ", 0);
+
+        for(Socio s: socios){
+            if(s.getId() == id) {
+                s.showValores(marcacoes);
+                return;
+            }
+        }
+
+        System.out.println("Não foram encontradas marcações para sócio com id " + id);
     }
 
+
     /**
-     * Encerra o scanner.
+     * Encerra o scanner e guarda dados.
      */
     public void close() {
+        readWrite.escrever(socios, instrutores, atividades, marcacoes);
         scan.close();
     }
 }

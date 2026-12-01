@@ -1,3 +1,6 @@
+import java.io.Serializable;
+import java.util.List;
+
 /**
  * Representa uma atividade, com o respetivo instrutor, data,
  * duração e preço.
@@ -5,7 +8,7 @@
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-public class Atividade {
+abstract class Atividade implements Serializable {
 
     // Variáveis
 
@@ -33,8 +36,7 @@ public class Atividade {
      * @param duracao duração em minutos
      * @param custoBase preço base da atividade em euros
      */
-    public Atividade(String nome, Instrutor instrutor, Tempo date,
-                     int duracao, double custoBase) {
+    public Atividade(String nome, Instrutor instrutor, Tempo date, int duracao, double custoBase) {
         this.nome = nome;
         this.instrutor = instrutor;
         this.date = date;
@@ -86,4 +88,9 @@ public class Atividade {
     public Instrutor getInstrutor() {
         return instrutor;
     }
+
+    abstract void showData();
+    abstract String toWrite();
+    abstract boolean isFull(List<Marcacao> marcacoes);
+
 }
