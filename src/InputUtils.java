@@ -6,7 +6,6 @@ import java.util.Scanner;
 public final class InputUtils {
 
     private InputUtils() {}
-
     /**
      * Lê um número inteiro e verifica se respeita o valor mínimo.
      *
