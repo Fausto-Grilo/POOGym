@@ -76,5 +76,26 @@ abstract class Socio implements Serializable {
 
     abstract void showData();
     abstract String toWrite();
-    abstract void showValores(ArrayList<Marcacao> marcacoes);
+
+    /**
+     * Mostra o total gasto e poupado pelo sócio nas suas marcações.
+     */
+    public void showValores(ArrayList<Marcacao> marcacoes) {
+        double valorTotal = 0;
+        double valorPoupado = 0;
+
+        for (Marcacao m : marcacoes) {
+            if (m != null && m.getSocio().getId() == getId()) {
+                valorTotal += m.getCustoFinal();
+                valorPoupado += m.getValorPoupado();
+            }
+        }
+
+        if (valorTotal > 0 || valorPoupado > 0) {
+            System.out.printf("%nValor gasto: %.2f €%nValor poupado: %.2f €%n%n",
+                    valorTotal, valorPoupado);
+        } else {
+            System.err.println("\nID inválido ou sem marcações\n");
+        }
+    }
 }

@@ -58,7 +58,6 @@ public class Marcacao implements Serializable {
      * @return informação sobre o sócio, a atividade, a data,
      *         o custo final e o valor poupado
      */
-    @Override
     public String toString() {
         return "Sócio: " + socio.getNome()
                 + "\nAtividade: " + atividade.getNome()

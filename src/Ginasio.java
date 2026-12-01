@@ -3,6 +3,7 @@ import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Scanner;
 
 
@@ -91,34 +92,7 @@ public class Ginasio {
         }
     }
 
-    /**
-     * Lê um número inteiro e verifica se respeita o valor mínimo.
-     *
-     * @param mensagem mensagem apresentada ao utilizador
-     * @param minimo valor mínimo permitido
-     * @return número inteiro introduzido
-     */
-    private int lerInteiro(String mensagem, int minimo) {
-        while (true) {
-            System.out.println(mensagem);
-
-            String entrada = scan.nextLine().trim();
-
-            try {
-                int valor = Integer.parseInt(entrada);
-
-                if (valor >= minimo) {
-                    return valor;
-                }
-
-                System.out.println("O valor mínimo permitido é " + minimo + ". Tente novamente.");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Insira um número inteiro válido. Tente novamente.");
-            }
-        }
-    }
-
+    
     /**
      * Lê uma data e hora e verifica se os valores são válidos.
      *
@@ -177,7 +151,7 @@ public class Ginasio {
                 System.out.println(i + " - " + instrutores.get(i).getNome());
             }
 
-            int escolha = lerInteiro("Escolha um Instrutor:", 0);
+            int escolha = InputUtils.lerInteiro(scan, "Escolha um Instrutor:", 0);
 
             if (escolha < instrutores.size()) {
                 return instrutores.get(escolha);
@@ -206,7 +180,7 @@ public class Ginasio {
                 System.out.println(i + " - " + socios.get(i).getNome());
             }
 
-            int escolha = lerInteiro("Escolha um Sócio:", 0);
+            int escolha = InputUtils.lerInteiro(scan, "Escolha um Sócio:", 0);
 
             if (escolha < socios.size()) {
                 return socios.get(escolha);
@@ -232,7 +206,7 @@ public class Ginasio {
                 System.out.println(i + " - " + values[i]);
             }
 
-            int choice = lerInteiro("Escolha uma modalidade:", 0);
+            int choice = InputUtils.lerInteiro(scan, "Escolha uma modalidade:", 0);
 
             if (choice >= 0 && choice < values.length) {
                 return values[choice];
@@ -256,7 +230,7 @@ public class Ginasio {
                 System.out.println(i + " - " + values[i]);
             }
 
-            int choice = lerInteiro("Escolha um Nivel: ", 0);
+            int choice = InputUtils.lerInteiro(scan, "Escolha um Nivel: ", 0);
 
             if (choice >= 0 && choice < values.length) {
                 return values[choice];
@@ -268,7 +242,7 @@ public class Ginasio {
     /**
      * Permite escolher uma aula de grupo da lista disponível.
      *
-     * @return aula escolhida, ou null se a lista estiver vazia ou cheia
+     * @return aula escolhida, ou null se a lista estiver vazia
      */
     private Atividade selecionarAtividade() {
 
@@ -278,20 +252,21 @@ public class Ginasio {
         }
 
         while (true) {
-            System.out.println("Lista de Ativades:");
+            System.out.println("Lista de Atividades:");
 
             for (int i = 0; i < atividades.size(); i++) {
                 System.out.println(i + " - " + atividades.get(i).getNome());
             }
 
-            int escolha = lerInteiro("Escolha uma atividade:", 0);
+            int escolha = InputUtils.lerInteiro(scan, "Escolha uma atividade:", 0);
 
             if (escolha < atividades.size()) {
-                if (!atividades.get(escolha).isFull(marcacoes)) {
-                    return atividades.get(escolha);
+                Atividade escolhida = atividades.get(escolha);
+                if (!escolhida.isFull(marcacoes)) {
+                    return escolhida;
                 } else {
                     System.err.println("Atividade cheia, escolha outra");
-                    return null;
+                    // continua o loop para escolher outra
                 }
             } else {
                 System.err.println("Escolha uma atividade válida.");
@@ -302,74 +277,57 @@ public class Ginasio {
 
 
     /**
-     * Verifica se o sócio já tem uma marcação que coincide com o horário da atividade escolhida.
+     * Verifica se existe sobreposição de horários na lista de atividades dadas.
      *
-     * @param socio sócio que pretende fazer a marcação
+     * @param atividadesExistentes lista de atividades a verificar
      * @param tempo data e hora da nova atividade
      * @param duracao duração da nova atividade em minutos
      * @return true se não existir sobreposição, false caso contrário
      */
-    private boolean verificarSobrePosicoes(Socio socio, Tempo tempo, int duracao) {
+    private boolean verificarSobreposicao(List<Atividade> atividadesExistentes, Tempo tempo, int duracao) {
+        for (Atividade a : atividadesExistentes) {
+            Tempo dataExistente = a.getDate();
 
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao.getSocio().equals(socio)) {
+            if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
+                int inicioExistente = dataExistente.getMinutes();
+                int fimExistente = inicioExistente + a.getDuracao();
 
-                Tempo dataExistente = marcacao.getAtividade().getDate();
+                int inicioNovo = tempo.getMinutes();
+                int fimNovo = inicioNovo + duracao;
 
-                if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
-
-                    int inicioExistente = dataExistente.getMinutes();
-
-                    int fimExistente = inicioExistente + marcacao.getAtividade().getDuracao();
-
-                    int inicioNovo = tempo.getMinutes();
-                    int fimNovo = inicioNovo + duracao;
-
-                    if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
-                        System.err.println("\nSobreposição de atividades.\n");
-                        return false;
-                    }
+                if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
+                    System.err.println("\nSobreposição de atividades.\n");
+                    return false;
                 }
             }
         }
-
         return true;
     }
 
     /**
-     * Verifica se o instrutor já tem uma atividade que coincide com o horário da atividade escolhida.
-     *
-     * @param instrutor instrutor que pretende lecionar a atividade
-     * @param tempo data e hora da nova atividade
-     * @param duracao duração da nova atividade em minutos
-     * @return true se não existir sobreposição, false caso contrário
+     * Verifica se o sócio já tem uma marcação que coincide com o horário da atividade escolhida.
      */
-    private boolean verificarSobrePosicoesInstrutor(Instrutor instrutor, Tempo tempo, int duracao) {
-
-        for (Atividade atividade : atividades) {
-            if (atividade.getInstrutor().equals(instrutor)) {
-
-                Tempo dataExistente = atividade.getDate();
-
-                // Se no mesmo dia
-                if (dataExistente.getSimpleDate().equals(tempo.getSimpleDate())) {
-
-                    int inicioExistente = dataExistente.getMinutes();
-
-                    int fimExistente = inicioExistente + atividade.getDuracao();
-
-                    int inicioNovo = tempo.getMinutes();
-                    int fimNovo = inicioNovo + duracao;
-
-                    if (inicioNovo < fimExistente && fimNovo > inicioExistente) {
-                        System.err.println("\nSobreposição de atividades.\n");
-                        return false;
-                    }
-                }
+    private boolean verificarSobrePosicoes(Socio socio, Tempo tempo, int duracao) {
+        List<Atividade> atividadesDoSocio = new ArrayList<>();
+        for (Marcacao m : marcacoes) {
+            if (m.getSocio().equals(socio)) {
+                atividadesDoSocio.add(m.getAtividade());
             }
         }
+        return verificarSobreposicao(atividadesDoSocio, tempo, duracao);
+    }
 
-        return true;
+    /**
+     * Verifica se o instrutor já tem uma atividade que coincide com o horário da atividade escolhida.
+     */
+    private boolean verificarSobrePosicoesInstrutor(Instrutor instrutor, Tempo tempo, int duracao) {
+        List<Atividade> atividadesDoInstrutor = new ArrayList<>();
+        for (Atividade a : atividades) {
+            if (a.getInstrutor().equals(instrutor)) {
+                atividadesDoInstrutor.add(a);
+            }
+        }
+        return verificarSobreposicao(atividadesDoInstrutor, tempo, duracao);
     }
 
 
@@ -393,7 +351,7 @@ public class Ginasio {
 
         int anoNascimento;
         do {
-            anoNascimento = lerInteiro("Insira o ano de nascimento: ", 1900);
+            anoNascimento = InputUtils.lerInteiro(scan, "Insira o ano de nascimento: ", 1900);
             if (anoNascimento > Year.now().getValue()) {
                 System.out.println("O ano de nascimento não pode ser futuro.");
             }
@@ -458,7 +416,7 @@ public class Ginasio {
 
         Tempo data = lerData();
 
-        int duracao = lerInteiro("Insira a duração (minutos):", 1);
+        int duracao = InputUtils.lerInteiro(scan, "Insira a duração (minutos):", 1);
 
         Instrutor instrutor = selecionarInstrutor();
 
@@ -473,7 +431,7 @@ public class Ginasio {
 
         ModalidadeEnum modalidade = selecionarModalidade();
 
-        int maxCap = lerInteiro("Insira a capacidade máxima: ", 1);
+        int maxCap = InputUtils.lerInteiro(scan, "Insira a capacidade máxima: ", 1);
 
         atividades.add(new AulaGrupo(
                 nome, instrutor, data, duracao, modalidade, maxCap));
@@ -492,7 +450,7 @@ public class Ginasio {
 
         Tempo data = lerData();
 
-        int duracao = lerInteiro("Insira a duração (minutos):", 1);
+        int duracao = InputUtils.lerInteiro(scan, "Insira a duração (minutos):", 1);
 
         Instrutor instrutor = selecionarInstrutor();
 
@@ -519,12 +477,12 @@ public class Ginasio {
      */
     public void listarSocios() {
 
-        if (socios.isEmpty() && socios.isEmpty()) {
+        if (socios.isEmpty()) {
             System.err.println("Não existem sócios registados");
             return;
         }
 
-        for(Socio s: socios){
+        for (Socio s : socios) {
             s.showData();
         }
     }
@@ -610,15 +568,7 @@ public class Ginasio {
             }
         }
 
-        for (int i = 0; i < sorted.size() - 1; i++) {
-            for (int j = 0; j < sorted.size() - 1 - i; j++) {
-                if (sorted.get(j).getCustoFinal() < sorted.get(j + 1).getCustoFinal()) {
-                    Marcacao temp = sorted.get(j);
-                    sorted.set(j, sorted.get(j + 1));
-                    sorted.set(j + 1, temp);
-                }
-            }
-        }
+        sorted.sort(Comparator.comparingDouble(Marcacao::getCustoFinal).reversed());
 
         for (Marcacao m : sorted) {
             System.out.print(m);
@@ -641,26 +591,29 @@ public class Ginasio {
         System.out.println("Sessões de Personal Training: " + sPTCount + '\n');
     }
 
+    // Falar com o professor sobre isto(Comparação de Atividades com Atividades da Marcação)
+
+
     /**
      * Identifica e apresenta a atividade com mais marcações.
      *
      * Corrigir loop
      */
     public void listarAtividadePopular() {
-        if (marcacoes.isEmpty()) {
+        if (atividades.isEmpty()) {
+            System.err.println("\nNão existem atividades registadas.\n");
+            return;
+        }
+
+        if(marcacoes.isEmpty()){
             System.err.println("\nNão existem marcações registadas.\n");
             return;
         }
 
-        Atividade maisPopular = null;
+        Atividade maisPopular = atividades.get(0);
         int maximo = 0;
 
-        for (Marcacao marcacao : marcacoes) {
-            if (marcacao == null) {
-                continue;
-            }
-
-            Atividade atividade = marcacao.getAtividade();
+        for (Atividade atividade : atividades) {
             int contagem = 0;
 
             for (Marcacao outra : marcacoes) {
@@ -668,7 +621,7 @@ public class Ginasio {
                     continue;
                 }
 
-                if (outra.getAtividade().equals(atividade)) {
+                if (outra.getAtividade().getNome().equals(atividade.getNome())) {
                     contagem++;
                 }
             }
@@ -693,7 +646,7 @@ public class Ginasio {
             return;
         }
 
-        int id = lerInteiro("Insira o ID: ", 0);
+        int id = InputUtils.lerInteiro(scan, "Insira o ID: ", 0);
 
         for(Socio s: socios){
             if(s.getId() == id) {

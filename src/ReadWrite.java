@@ -10,7 +10,7 @@ public class ReadWrite {
 
     // Metodos Auxiliares
 
-    static Instrutor getInstrutorByName(ArrayList<Instrutor> instrutors, String name){
+    private static Instrutor getInstrutorByName(ArrayList<Instrutor> instrutors, String name){
         for(Instrutor i: instrutors){
             if(i.getNome().equals(name)){
                 return i;
@@ -20,7 +20,7 @@ public class ReadWrite {
         return null;
     }
 
-    static Tempo createDate(String fullDate){
+    private static Tempo createDate(String fullDate){
         String[] parts = fullDate.strip().split("\\s+");
         if (parts.length != 2) return null;
         String[] date = parts[0].split("-");
@@ -31,7 +31,7 @@ public class ReadWrite {
         return new Tempo(Integer.parseInt(date[0]), Integer.parseInt(date[1]), Integer.parseInt(date[2]), Integer.parseInt(time[0]), Integer.parseInt(time[1]));
     }
 
-    static NivelEnum getNivelEnumByName(String name){
+    private static NivelEnum getNivelEnumByName(String name){
         NivelEnum[] values = NivelEnum.values();
         for(NivelEnum v: values){
             if(v.toString().equals(name)){
@@ -42,7 +42,7 @@ public class ReadWrite {
         return null;
     }
 
-    static ModalidadeEnum getModalidadeEnumByName(String name){
+    private static ModalidadeEnum getModalidadeEnumByName(String name){
         ModalidadeEnum[] values = ModalidadeEnum.values();
         for(ModalidadeEnum v: values){
             if(v.toString().equals(name)){
@@ -60,7 +60,7 @@ public class ReadWrite {
         return(escreverSocios(socios) && escreverInstrutores(instrutores) && escreverAtividades(atividades) && escreverMarcacoes(marcacoes));
     }
 
-    static boolean escreverSocios(ArrayList<Socio> socios){
+    private static boolean escreverSocios(ArrayList<Socio> socios){
         File f = new File("socios.txt");
         try{
             FileWriter fw = new FileWriter(f);
@@ -79,7 +79,7 @@ public class ReadWrite {
         return false;
     }
 
-    static boolean escreverInstrutores(ArrayList<Instrutor> instrutores){
+    private static boolean escreverInstrutores(ArrayList<Instrutor> instrutores){
         File f = new File("instrutores.txt");
         try{
             FileWriter fw = new FileWriter(f);
@@ -98,7 +98,7 @@ public class ReadWrite {
         return false;
     }
 
-    static boolean escreverAtividades(ArrayList<Atividade> atividades){
+    private static boolean escreverAtividades(ArrayList<Atividade> atividades){
         File f = new File("atividades.txt");
         try{
             FileWriter fw = new FileWriter(f);
@@ -117,7 +117,7 @@ public class ReadWrite {
         return false;
     }
 
-    static boolean escreverMarcacoes(ArrayList<Marcacao> marcacaos){
+    private static boolean escreverMarcacoes(ArrayList<Marcacao> marcacaos){
         File f = new File("marcacoes.obj");
         try {
             FileOutputStream fos = new FileOutputStream(f);
@@ -140,7 +140,7 @@ public class ReadWrite {
         return(lerSocios(socios, idCount, sICount, sECount) && lerInstrutores(instrutores) && lerAtividades(atividades, instrutores, aGCount, sPTCount) && lerMarcacoes(marcacoes));
     }
 
-    static boolean lerSocios(ArrayList<Socio> socios, int[] idCount, int[] sICount, int[] sECount){
+    private static boolean lerSocios(ArrayList<Socio> socios, int[] idCount, int[] sICount, int[] sECount){
         File f = new File("socios.txt");
         if (!f.exists()) {
             return true; // Ficheiro não existe
@@ -175,7 +175,7 @@ public class ReadWrite {
 
     }
 
-    static boolean lerInstrutores(ArrayList<Instrutor> instrutors){
+    private static boolean lerInstrutores(ArrayList<Instrutor> instrutors){
         File f = new File("instrutores.txt");
         if (!f.exists()) {
             return true;
@@ -202,7 +202,7 @@ public class ReadWrite {
 
     }
 
-    static boolean lerAtividades(ArrayList<Atividade> atividades, ArrayList<Instrutor> instrutors, int aGCount[], int sPTCount[]){
+    private static boolean lerAtividades(ArrayList<Atividade> atividades, ArrayList<Instrutor> instrutors, int aGCount[], int sPTCount[]){
         File f = new File("atividades.txt");
         if (!f.exists()) {
             return true;
@@ -217,11 +217,21 @@ public class ReadWrite {
                 // Verifica o Identificador
                 if(params[0].equals("AG")){
                     if(params.length != 7) return false;
-                    atividades.add(new AulaGrupo(params[1], getInstrutorByName(instrutors, params[2]), createDate(params[3]), Integer.parseInt(params[4]), getModalidadeEnumByName(params[5]), Integer.parseInt(params[6])));
+                    Instrutor instrutor = getInstrutorByName(instrutors, params[2]);
+                    if (instrutor == null) {
+                        System.err.println("Instrutor não encontrado: " + params[2] + " - a ignorar aula");
+                        continue;
+                    }
+                    atividades.add(new AulaGrupo(params[1], instrutor, createDate(params[3]), Integer.parseInt(params[4]), getModalidadeEnumByName(params[5]), Integer.parseInt(params[6])));
                     aGCount[0]++;
                 } else if (params[0].equals("SPT")) {
                     if(params.length != 6) return false;
-                    atividades.add(new SessaoPersonalTrainer(params[1], getInstrutorByName(instrutors, params[2]), createDate(params[3]), Integer.parseInt(params[4]), getNivelEnumByName(params[5])));
+                    Instrutor instrutor = getInstrutorByName(instrutors, params[2]);
+                    if (instrutor == null) {
+                        System.err.println("Instrutor não encontrado: " + params[2] + " - a ignorar sessão");
+                        continue;
+                    }
+                    atividades.add(new SessaoPersonalTrainer(params[1], instrutor, createDate(params[3]), Integer.parseInt(params[4]), getNivelEnumByName(params[5])));
                     sPTCount[0]++;
                 }
             }
@@ -234,7 +244,7 @@ public class ReadWrite {
 
     }
 
-    static boolean lerMarcacoes(ArrayList<Marcacao> marcacaos){
+    private static boolean lerMarcacoes(ArrayList<Marcacao> marcacaos){
         File f = new File("marcacoes.obj");
         if (!f.exists()) {
             return true;
