@@ -310,7 +310,7 @@ public class Ginasio {
     private boolean verificarSobrePosicoes(Socio socio, Tempo tempo, int duracao) {
         List<Atividade> atividadesDoSocio = new ArrayList<>();
         for (Marcacao m : marcacoes) {
-            if (m.getSocio().equals(socio)) {
+            if (m.getSocio().getId() == socio.getId()) {
                 atividadesDoSocio.add(m.getAtividade());
             }
         }
@@ -323,7 +323,7 @@ public class Ginasio {
     private boolean verificarSobrePosicoesInstrutor(Instrutor instrutor, Tempo tempo, int duracao) {
         List<Atividade> atividadesDoInstrutor = new ArrayList<>();
         for (Atividade a : atividades) {
-            if (a.getInstrutor().equals(instrutor)) {
+            if (a.getInstrutor().getNome().equals(instrutor.getNome())) {
                 atividadesDoInstrutor.add(a);
             }
         }
