@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -67,7 +68,7 @@ public class SessaoPersonalTrainer extends Atividade {
         }
     }
 
-    public boolean isFull(List<Marcacao> marcacoes){
+    public boolean isFull(ArrayList<Marcacao> marcacoes){
         for (Marcacao marcacao : marcacoes) {
             if (marcacao.getAtividade() == this) {
                 return true;

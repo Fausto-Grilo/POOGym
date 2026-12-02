@@ -34,9 +34,10 @@ public class Ginasio {
 
 
     /**
-     * Construtor da Classe
+     * Construtor da classe. Carrega os dados dos ficheiros.
+     *
+     * @param scan scanner para leitura de entrada do utilizador
      */
-
     public Ginasio(Scanner scan) {
         this.scan = scan;
         socios = new ArrayList<>();
@@ -587,6 +588,7 @@ public class Ginasio {
             }
         }
 
+        //Recomendado por IA
         sorted.sort(Comparator.comparingDouble(Marcacao::getCustoFinal).reversed());
 
         for (Marcacao m : sorted) {
@@ -597,13 +599,9 @@ public class Ginasio {
     }
 
     /**
-     * Apresenta o número de sócios e atividades registados.
+     * Apresenta um resumo do número de sócios e atividades registados.
      */
     public void resumirAtivadade() {
-
-
-
-
         System.out.println("Sócios Individual: " + sICount);
         System.out.println("Sócios Empresa: " + sECount);
         System.out.println("Aulas de Grupo: " + aGCount);
@@ -615,8 +613,6 @@ public class Ginasio {
 
     /**
      * Identifica e apresenta a atividade com mais marcações.
-     *
-     * Corrigir loop
      */
     public void listarAtividadePopular() {
         if (atividades.isEmpty()) {
@@ -658,7 +654,9 @@ public class Ginasio {
         }
     }
 
-
+    /**
+     * Mostra o total gasto e poupado por um sócio, pedindo o ID ao utilizador.
+     */
     public void mostrarValoresSocio() {
         if (socios.isEmpty()) {
             System.err.println("\nNão existem sócios registados.\n");
@@ -667,8 +665,8 @@ public class Ginasio {
 
         int id = InputUtils.lerInteiro(scan, "Insira o ID: ", 0);
 
-        for(Socio s: socios){
-            if(s.getId() == id) {
+        for (Socio s : socios) {
+            if (s.getId() == id) {
                 s.showValores(marcacoes);
                 return;
             }
@@ -677,26 +675,35 @@ public class Ginasio {
         System.out.println("Não foram encontradas marcações para sócio com id " + id);
     }
 
-    public void mostrarFaturacao(){
+    /**
+     * Mostra a faturação total separada por tipo de atividade (aulas de grupo e personal training).
+     */
+    public void mostrarFaturacao() {
         double aulaGrupo = 0;
         double personalTraining = 0;
 
-        for(Marcacao m: marcacoes){
-            if(m.getAtividade().getCategoria().equals("AG")) aulaGrupo += m.getCustoFinal();
-            else if (m.getAtividade().getCategoria().equals("SPT")) personalTraining += m.getCustoFinal();
+        for (Marcacao m : marcacoes) {
+            if (m.getAtividade().getCategoria().equals("AG")) {
+                aulaGrupo += m.getCustoFinal();
+            } else if (m.getAtividade().getCategoria().equals("SPT")) {
+                personalTraining += m.getCustoFinal();
+            }
         }
 
         System.out.printf("\n\nSessões de Personal Training: %.2f €%n", personalTraining);
         System.out.printf("Aulas de Grupo: %.2f €%n", aulaGrupo);
-        System.out.printf("Custo Final: %.2f €%n\n\n", aulaGrupo+personalTraining);
+        System.out.printf("Custo Final: %.2f €%n\n\n", aulaGrupo + personalTraining);
     }
 
-    public void mostarMaisPoupado(){
+    /**
+     * Identifica e mostra o sócio que mais poupou com descontos nas suas marcações.
+     */
+    public void mostarMaisPoupado() {
         double maior = 0;
         Socio socio = null;
-        for(Socio s: socios){
+        for (Socio s : socios) {
             double v = s.getValorPoupado(marcacoes);
-            if(v > maior) {
+            if (v > maior) {
                 maior = v;
                 socio = s;
             }

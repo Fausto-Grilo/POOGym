@@ -1,4 +1,5 @@
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -91,6 +92,6 @@ abstract class Atividade implements Serializable {
 
     abstract void showData();
     abstract String toWrite();
-    abstract boolean isFull(List<Marcacao> marcacoes);
+    abstract boolean isFull(ArrayList<Marcacao> marcacoes);
     abstract String getCategoria();
 }
