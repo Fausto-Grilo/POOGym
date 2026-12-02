@@ -79,6 +79,8 @@ abstract class Socio implements Serializable {
 
     /**
      * Mostra o total gasto e poupado pelo sócio nas suas marcações.
+     *
+     * @param marcacoes lista de marcações a analisar
      */
     public void showValores(ArrayList<Marcacao> marcacoes) {
         double valorTotal = 0;
@@ -99,6 +101,12 @@ abstract class Socio implements Serializable {
         }
     }
 
+    /**
+     * Devolve o valor total poupado pelo sócio nas suas marcações.
+     *
+     * @param marcacoes lista de marcações a analisar
+     * @return valor total poupado
+     */
     public double getValorPoupado(ArrayList<Marcacao> marcacoes) {
         double valorPoupado = 0;
 

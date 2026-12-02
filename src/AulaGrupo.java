@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -82,7 +83,7 @@ public class AulaGrupo extends Atividade {
         }
     }
 
-    public boolean isFull(List<Marcacao> marcacoes) {
+    public boolean isFull(ArrayList<Marcacao> marcacoes) {
         int totalMarcacoes = 0;
 
         for (Marcacao marcacao : marcacoes) {

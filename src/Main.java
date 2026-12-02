@@ -1,13 +1,12 @@
 import java.util.Scanner;
 
 /**
- * Gere o menu principal
+ * Ponto de entrada da aplicação. Apresenta o menu principal e gere a interação
+ * com o utilizador, delegando as operações ao {@link Ginasio}.
  *
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-
-
 public class Main {
 
 
