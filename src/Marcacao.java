@@ -7,7 +7,7 @@ import java.io.Serializable;
  * @author Fausto Henriques
  * @author Rodrigo Correia
  */
-public class Marcacao implements Serializable {
+public class Marcacao implements Serializable, Comparable<Marcacao> {
 
     // Variáveis
 
@@ -104,5 +104,8 @@ public class Marcacao implements Serializable {
     }
 
 
-
+    @Override
+    public int compareTo(Marcacao o) {
+        return Double.compare(o.custoFinal, custoFinal);
+    }
 }

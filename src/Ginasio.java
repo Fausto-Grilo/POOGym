@@ -1,10 +1,7 @@
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.Year;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 
 /**
@@ -598,18 +595,11 @@ public class Ginasio {
         }
 
         double totalFaturado = 0.0;
-        ArrayList<Marcacao> sorted = new ArrayList<>();
+
+        Collections.sort(marcacoes);
+
 
         for (Marcacao m : marcacoes) {
-            if (m != null) {
-                sorted.add(m);
-            }
-        }
-
-        //Recomendado por IA
-        sorted.sort(Comparator.comparingDouble(Marcacao::getCustoFinal).reversed());
-
-        for (Marcacao m : sorted) {
             System.out.print(m);
             totalFaturado += m.getCustoFinal();
         }
