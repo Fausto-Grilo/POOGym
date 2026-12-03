@@ -515,9 +515,27 @@ public class Ginasio {
         }
 
         System.out.println("\nAulas de Grupo\n");
+        boolean temAG = false;
+        for (Atividade a : atividades) {
+            if (a.getCategoria().equals("AG")) {
+                a.showData();
+                temAG = true;
+            }
+        }
+        if (!temAG) {
+            System.out.println("(nenhuma)\n");
+        }
 
-        for (int i = 0; i < atividades.size(); i++) {
-            atividades.get(i).showData();
+        System.out.println("\nSessões de Personal Training\n");
+        boolean temSPT = false;
+        for (Atividade a : atividades) {
+            if (a.getCategoria().equals("SPT")) {
+                a.showData();
+                temSPT = true;
+            }
+        }
+        if (!temSPT) {
+            System.out.println("(nenhuma)\n");
         }
 
 
